@@ -3,12 +3,19 @@
     <el-container>
       <el-header>
         <el-row :gutter="20">
-          <el-col :span="16"
+          <el-col :span="10"
             ><div class="grid-content bg-purple">
-              <h1>Aulfon retention management</h1>
+              <h1>Retention management</h1>
             </div></el-col
           >
-          <el-col :span="8"
+          <el-col :span="8">
+            <div class="grid-content bg-purple">
+            <el-radio v-model="companyName" label="Livefirm">Livefirm</el-radio>
+            <el-radio v-model="companyName" label="Aulfon">Aulfon</el-radio>
+          </div>
+          </el-col>
+          
+          <el-col :span="6"
             ><div class="grid-content bg-purple">
               <el-button
                 v-if="!user && !error"
@@ -26,6 +33,9 @@
             </div></el-col
           >
         </el-row>
+        <el-row>
+          
+        </el-row>
       </el-header>
       <el-main>
         <el-tabs
@@ -37,6 +47,7 @@
             ><UploadDataFile
               :contacts="contacts"
               :emailTemplate="emailTemplate"
+              :companyName="companyName"
             ></UploadDataFile
           ></el-tab-pane>
           <el-tab-pane label="Contacts" name="second"
@@ -64,6 +75,7 @@ export default {
   name: "App",
   data: function () {
     return {
+      companyName: "Livefirm",
       contactKey: 0,
       activeName: "first",
       emailTemplate: {},

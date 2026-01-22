@@ -12,12 +12,12 @@
     />
   </div>
   <div class="demo-collapse margin-top">
-    <el-descriptions :title="MainContractor">
+    <el-descriptions :title="companyName">
       <el-descriptions-item label="Address">{{
-        Aulfon.AulfonAddress
+        company.Address
       }}</el-descriptions-item>
       <el-descriptions-item label="Phone">{{
-        Aulfon.Phone
+        company.Phone
       }}</el-descriptions-item>
     </el-descriptions>
 
@@ -36,16 +36,16 @@
 
     <el-descriptions title="Retention Trust Account Details">
       <el-descriptions-item label="Bank">{{
-        RetentionTrustAccountDetails.Bank
+        this.company.RetentionTrustAccountDetails.Bank
       }}</el-descriptions-item>
       <el-descriptions-item label="Branch">{{
-        RetentionTrustAccountDetails.Branch
+        this.company.RetentionTrustAccountDetails.Branch
       }}</el-descriptions-item>
       <el-descriptions-item label="Account Name"
-        >{{ RetentionTrustAccountDetails.AccountName }}
+        >{{ this.company.RetentionTrustAccountDetails.AccountName }}
       </el-descriptions-item>
       <el-descriptions-item label="Account Number">
-        {{ RetentionTrustAccountDetails.AccountNumber }}
+        {{ this.company.RetentionTrustAccountDetails.AccountNumber }}
       </el-descriptions-item>
     </el-descriptions>
     <el-table :data="Contractors" style="width: 100%">
@@ -121,27 +121,18 @@ import readXlsxFile from "read-excel-file";
 import { jsPDF } from "jspdf";
 import AULogoPic from "../assets/AulfonLogo.png";
 import AULetterhead from "../assets/AULFON-Letterhead.jpg";
+import LFLetterhead from "../assets/LF-NI-Letterhead.jpg";
 import NoticePic from "../assets/Notice.png";
 import autoTable from "jspdf-autotable";
 import graph from "../services/graph.js";
+import { computed } from 'vue';
 
 export default {
-  props: ["contacts", "emailTemplate"],
+  props: ["contacts", "emailTemplate","companyName"],
   data() {
     return {
       sendMailBody: {},
-      Aulfon: {
-        AulfonAddress: "1/273 Neilson Street Onehunga Auckland 1061",
-        Phone: " 09-2650493"
-      },
-      RetentionTrustAccountDetails: {
-        Bank: "ASB",
-        Branch: "East Auckland Regional Centre",
-        AccountName: "Aulfon Construction Retention",
-        AccountNumber: "12-3678-0000542-51"
-      },
       RetentionStatementDate: "",
-      MainContractor: "Aulfon",
       Contractors: [],
       RetentionStatement: {
         Project: "",
@@ -154,6 +145,7 @@ export default {
       }
     };
   },
+
   methods: {
     onPickFile() {
       this.$refs.fileInput.click();
@@ -244,9 +236,9 @@ export default {
       if (this.RetentionStatementDate) {
         const doc = new jsPDF();
         var documentProperties = {
-          title: "Aulfon Retention Statement",
+          title: `${this.companyName} retention statement`,
           subject: rs.SubContractor,
-          author: "Aulfon",
+          author: this.companyName,
           keywords: this.RetentionStatementDate.toLocaleDateString("en-NZ"),
           creater: ""
         };
@@ -341,13 +333,13 @@ export default {
             doc.text("Retention Trust Account Details:", 17.27, 72);
             doc.setFont("helvetica", "normal");
             doc.text("Bank:", 17.27, 77);
-            doc.text(this.RetentionTrustAccountDetails.Bank, 52, 77);
+            doc.text(this.company.RetentionTrustAccountDetails.Bank, 52, 77);
             doc.text("Branch:", 17.27, 82);
-            doc.text(this.RetentionTrustAccountDetails.Branch, 52, 82);
+            doc.text(this.company.RetentionTrustAccountDetails.Branch, 52, 82);
             doc.text("Account Name:", 17.27, 87);
-            doc.text(this.RetentionTrustAccountDetails.AccountName, 52, 87);
+            doc.text(this.company.RetentionTrustAccountDetails.AccountName, 52, 87);
             doc.text("Account Number:", 17.27, 92);
-            doc.text(this.RetentionTrustAccountDetails.AccountNumber, 52, 92);
+            doc.text(this.company.RetentionTrustAccountDetails.AccountNumber, 52, 92);
             var pageCount = +doc.internal.getNumberOfPages();
             doc.text(`Page: ${pageCount}`, 140.2, 67); //statement pages
             doc.text(
@@ -361,7 +353,11 @@ export default {
             doc.setFontSize(10);
           },
           willDrawPage: () => {
-            doc.addImage(AULetterhead, "JPG", 0, 0, 210, 297);
+            if(this.companyName=="Livefirm"){
+              doc.addImage(LFLetterhead, "JPG", 0, 0, 210, 297);
+            }else{
+              doc.addImage(AULetterhead, "JPG", 0, 0, 210, 297);
+            }
           }
         });
         let NextStart = doc.lastAutoTable.finalY + 29;
@@ -374,7 +370,11 @@ export default {
           doc.text(endString, 18, NextStart, { maxWidth: 177 });
         } else {
           doc.addPage();
-          doc.addImage(AULetterhead, "JPG", 0, 0, 210, 297);
+          if(this.companyName=="Livefirm"){
+              doc.addImage(LFLetterhead, "JPG", 0, 0, 210, 297);
+            }else{
+              doc.addImage(AULetterhead, "JPG", 0, 0, 210, 297);
+            }
           //doc.setFont("Aptos Narrow");
           /*doc.setFontSize(11);
           doc.text("Address:", 140.2, 18);
@@ -398,13 +398,13 @@ export default {
           doc.text("Retention Trust Account Details:", 17.27, 72);
           doc.setFont("helvetica", "normal");
           doc.text("Bank:", 17.27, 77);
-          doc.text(this.RetentionTrustAccountDetails.Bank, 52, 77);
+          doc.text(this.company.RetentionTrustAccountDetails.Bank, 52, 77);
           doc.text("Branch:", 17.27, 82);
-          doc.text(this.RetentionTrustAccountDetails.Branch, 52, 82);
+          doc.text(this.company.RetentionTrustAccountDetails.Branch, 52, 82);
           doc.text("Account Name:", 17.27, 87);
-          doc.text(this.RetentionTrustAccountDetails.AccountName, 52, 87);
+          doc.text(this.company.RetentionTrustAccountDetails.AccountName, 52, 87);
           doc.text("Account Number:", 17.27, 92);
-          doc.text(this.RetentionTrustAccountDetails.AccountNumber, 52, 92);
+          doc.text(this.company.RetentionTrustAccountDetails.AccountNumber, 52, 92);
           var pageCount = +doc.internal.getNumberOfPages();
           doc.text(`Page: ${pageCount}`, 140.2, 67); //statement pages
           doc.text(
@@ -441,7 +441,7 @@ export default {
         if (this.Contractors.length > 0) {
           this.Contractors.map(async (c) => {
             let blob = this.OutputRetentionStatement(c);
-            var fileName = `Aulfon retention statement - ${
+            var fileName = `${this.companyName} retention statement - ${
               c.SubContractor
             } - ${this.RetentionStatementDate.toLocaleDateString("en-NZ")}.pdf`;
             c.fileName = fileName;
@@ -516,6 +516,22 @@ export default {
         contentType: "application/pdf"
       });
     }
+  },
+  computed : {
+    company() {
+      return this.companyName=="Livefirm" ? {Address: "1/273 Neilson Street Onehunga Auckland 1061",Phone:" 09-2650493", RetentionTrustAccountDetails:{
+        Bank: "ASB",
+        Branch: "East Auckland Regional Centre",
+        AccountName: "Livefirm Construction Retention",
+        AccountNumber: "12-3110-0088377-37"
+      }}:{Address: "1/273 Neilson Street Onehunga Auckland 1061",
+        Phone: " 09-2650493",RetentionTrustAccountDetails:{
+        Bank: "ASB",
+        Branch: "East Auckland Regional Centre",
+        AccountName: "Aulfon Construction Retention",
+        AccountNumber: "12-3678-0000542-51"
+      }};
+    },
   }
 };
 </script>
